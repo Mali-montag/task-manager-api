@@ -1,0 +1,102 @@
+### בדיקות מהירות - PyCharm HTTP Client / VS Code (תוסף REST Client)
+### קודם מריצים: python seed.py
+### אחרי login מעתיקים את access_token למשתנה token למטה
+
+@baseUrl = http://127.0.0.1:8000
+@token = PASTE_ACCESS_TOKEN_HERE
+
+### בדיקה שהשרת רץ
+GET {{baseUrl}}/
+
+### הרשמה (נותנת תמיד הרשאת user)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "New User",
+  "email": "new@example.com",
+  "password": "Password123",
+  "team_role": "developer"
+}
+
+### התחברות (username = email) -> מחזיר access_token
+POST {{baseUrl}}/auth/login
+Content-Type: application/x-www-form-urlencoded
+
+username=sara@example.com&password=Password123
+
+### מי אני
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+### 401 - בלי טוקן
+GET {{baseUrl}}/tasks
+
+### 200 - המשימות שלי
+GET {{baseUrl}}/tasks
+Authorization: Bearer {{token}}
+
+### סינון משימות
+GET {{baseUrl}}/tasks?status=todo&priority=high
+Authorization: Bearer {{token}}
+
+### 403 - משתמש רגיל מנסה לראות משתמש אחר
+GET {{baseUrl}}/users/4
+Authorization: Bearer {{token}}
+
+### יצירת פרויקט
+POST {{baseUrl}}/projects
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "New Project",
+  "description": "My project"
+}
+
+### יצירת משימה
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "New task",
+  "description": "Something to do",
+  "priority": "high",
+  "project_id": 1,
+  "due_date": "2026-12-31",
+  "estimated_hours": 4
+}
+
+### עדכון משימה
+PUT {{baseUrl}}/tasks/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "status": "done"
+}
+
+### הוספת הערה
+POST {{baseUrl}}/comments
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "content": "Looks good",
+  "task_id": 1
+}
+
+### הערות של משימה
+GET {{baseUrl}}/tasks/1/comments
+Authorization: Bearer {{token}}
+
+### שינוי סיסמה
+POST {{baseUrl}}/auth/change-password
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "old_password": "Password123",
+  "new_password": "NewPassword123"
+}
